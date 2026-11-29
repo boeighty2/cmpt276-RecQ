@@ -6,6 +6,48 @@
     <title>RecQ | Choose a Venue</title>
     <link rel="stylesheet" th:href="@{/css/epic3.css}" href="/css/epic3.css">
     <style>
+        .venue-history-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+        }
+        .page-heading.venue-dashboard-heading {
+            align-items: center;
+            margin: 12px 0 8px;
+        }
+        .venue-dashboard-heading h1 { margin: 0; }
+        .venue-dashboard-heading .venue-top-actions {
+            width: auto;
+            justify-content: flex-end;
+            margin-left: auto;
+        }
+        .history-nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #697381;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 650;
+            line-height: 20px;
+            padding: 0;
+        }
+        .history-nav-link:hover {
+            color: #9a1830;
+            text-decoration: underline;
+        }
+        .history-nav-link svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .history-nav-link svg:last-child { width: 12px; height: 12px; }
         .venue-filter-bar {
             display: flex;
             align-items: center;
@@ -30,12 +72,13 @@
         }
         .venue-filter-status {
             position: relative;
-            flex: 0 0 150px;
+            flex: 0 0 130px;
         }
         .venue-filter-bar select {
             display: block;
             width: 100%;
-            padding: 12px 36px;
+            padding: 10px 28px;
+            font-size: 16px;
             appearance: none;
             -webkit-appearance: none;
             text-align: center;
@@ -46,7 +89,7 @@
         .venue-filter-status::after {
             content: "";
             position: absolute;
-            right: 18px;
+            right: 14px;
             top: calc(50% - 5px);
             width: 7px;
             height: 7px;
@@ -77,7 +120,21 @@
 <body>
 <header class="site-header"><div class="wrap header-inner"><div class="brand">SFU <strong>RecQ</strong><span class="brand-sub">Staff Console</span></div><div class="header-actions"><div th:replace="~{admin/fragments/staff-menu :: menu}"></div></div></div></header>
 <main class="wrap">
-    <div class="page-heading"><div><p class="eyebrow">ADMIN DASHBOARD</p><h1>Choose a venue</h1></div><div class="venue-top-actions"><button id="home-manage-toggle" class="manage-toggle" type="button" aria-expanded="false" aria-controls="home-add-sport">Manage</button><a id="home-add-sport" class="action-link home-config-control" hidden th:href="@{/admin/courts/new}">+ Add Sport</a></div></div>
+    <div class="venue-history-nav">
+        <p class="eyebrow">ADMIN DASHBOARD</p>
+        <a class="history-nav-link" th:href="@{/admin/courts/history}">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg>
+            <span>Operation History</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+    </div>
+    <div class="page-heading venue-dashboard-heading">
+        <h1>Choose a venue</h1>
+        <div class="venue-top-actions">
+            <button id="home-manage-toggle" class="manage-toggle" type="button" aria-expanded="false" aria-controls="home-add-sport">Manage</button>
+            <a id="home-add-sport" class="action-link home-config-control" hidden th:href="@{/admin/courts/new}">+ Add Sport</a>
+        </div>
+    </div>
     <div class="flash success" role="status" th:if="${success}" th:text="${success}"></div>
     <div class="flash error" role="alert" th:if="${error}" th:text="${error}"></div>
     <div class="venue-filter-bar">

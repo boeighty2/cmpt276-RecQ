@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
  * session attribute "displayName" (or "firstName" and "lastName").
  * An unknown name uses "ST" (staff), never a hard-coded person's initials.
  */
-@ControllerAdvice(assignableTypes = AdminCourtController.class)
+@ControllerAdvice(assignableTypes = {AdminCourtController.class, AdminOperationHistoryController.class})
 public class StaffAccountModel {
 
     @ModelAttribute("staffInitials")
