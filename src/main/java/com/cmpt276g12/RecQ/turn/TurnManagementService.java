@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,16 +21,19 @@ public class TurnManagementService {
     private final QueueService queueService;
     private final QueueEntryRepository queueEntryRepository;
     private final TurnOfferRepository turnOfferRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public TurnManagementService(
-            QueueService queueService,
-            QueueEntryRepository queueEntryRepository,
-            TurnOfferRepository turnOfferRepository) {
+   public TurnManagementService(
+        QueueService queueService,
+        QueueEntryRepository queueEntryRepository,
+        TurnOfferRepository turnOfferRepository,
+        ApplicationEventPublisher eventPublisher) {
 
-        this.queueService = queueService;
-        this.queueEntryRepository = queueEntryRepository;
-        this.turnOfferRepository = turnOfferRepository;
-    }
+    this.queueService = queueService;
+    this.queueEntryRepository = queueEntryRepository;
+    this.turnOfferRepository = turnOfferRepository;
+    this.eventPublisher = eventPublisher;
+}
 
     // 1. Call the next waiting participant
     @Transactional
@@ -58,6 +62,9 @@ public class TurnManagementService {
         );
 
         turnOfferRepository.save(offer);
+
+        eventPublisher.publishEvent(
+        new TurnCalledEvent(next.getUserId()));
 
         return next;
     }
