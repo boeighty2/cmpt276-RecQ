@@ -25,9 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -39,16 +37,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class Epic3BrowserTest {
     private static final ZoneId ZONE = ZoneId.of("America/Vancouver");
     private static final Pattern PORT = Pattern.compile("Tomcat started on port(?:\\(s\\))?:?\\s+(\\d+)");
-    private static Process server;
-    private static Path log;
-    private static String baseUrl;
-    private static Playwright playwright;
-    private static Browser browser;
+    private Process server;
+    private Path log;
+    private String baseUrl;
+    private Playwright playwright;
+    private Browser browser;
     private BrowserContext context;
     private Page page;
 
-    @BeforeAll
-    static void start() throws Exception {
+    private void start() throws Exception {
         Path root = Path.of(System.getProperty("recq.root")).toAbsolutePath().normalize();
         Path jar = root.resolve("target/RecQ-0.0.1-SNAPSHOT.jar");
         assertTrue(Files.isRegularFile(jar), "Run ./mvnw -DskipTests package from the repository root first.");
@@ -72,7 +69,7 @@ class Epic3BrowserTest {
         }
     }
 
-    private static void waitForServer() throws Exception {
+    private void waitForServer() throws Exception {
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(120);
         while (server.isAlive() && System.nanoTime() < deadline) {
@@ -93,7 +90,7 @@ class Epic3BrowserTest {
         throw new IllegalStateException("RecQ test server did not start:\n" + Files.readString(log));
     }
 
-    private static void seed() {
+    private void seed() {
         BrowserContext setup = browser.newContext();
         try {
             Page seedPage = setup.newPage();
@@ -117,7 +114,7 @@ class Epic3BrowserTest {
         }
     }
 
-    private static void createSport(BrowserContext setup, String gym, String sport) {
+    private void createSport(BrowserContext setup, String gym, String sport) {
         APIResponse response = setup.request().post(baseUrl + "/admin/courts/new",
             RequestOptions.create().setForm(FormData.create()
                 .set("gym", gym).set("sport", sport).set("courtCount", "2")));
@@ -125,32 +122,36 @@ class Epic3BrowserTest {
             "Could not create " + gym + " / " + sport + ": " + response.status());
     }
 
-    private static void setOpen(BrowserContext setup, String gym, String sport, boolean open) {
+    private void setOpen(BrowserContext setup, String gym, String sport, boolean open) {
         APIResponse response = setup.request().post(baseUrl + "/admin/courts/sport/state",
             RequestOptions.create().setForm(FormData.create()
                 .set("gym", gym).set("sport", sport).set("open", Boolean.toString(open))));
         assertTrue(response.ok(), "Could not update " + gym + " / " + sport + ": " + response.status());
     }
 
-    private static void staffLogin(Page page) {
+    private void staffLogin(Page page) {
         page.navigate(baseUrl + "/dev/staff-login");
         assertThat(page).hasURL(baseUrl + "/admin/courts");
     }
 
     @BeforeEach
-    void openPage() {
+    void openPage() throws Exception {
+        start();
         context = browser.newContext();
         page = context.newPage();
         staffLogin(page);
     }
 
     @AfterEach
-    void closePage() {
-        if (context != null) context.close();
+    void closePage() throws Exception {
+        try {
+            if (context != null) context.close();
+        } finally {
+            stop();
+        }
     }
 
-    @AfterAll
-    static void stop() throws Exception {
+    private void stop() throws Exception {
         try {
             if (playwright != null) {
                 if (browser != null) browser.close();
@@ -320,6 +321,63 @@ class Epic3BrowserTest {
         submitHistory();
         assertThat(page.locator(".history-row")).hasCount(0);
         assertThat(page.getByText("No operation records found.")).isVisible();
+    }
+
+    @Test
+    void openingClosingAndReopeningSportCreatesSeparateHistoryRecords() {
+        history();
+        assertThat(basketballHistoryAtGymB()).hasCount(0);
+
+        openGymB();
+        basketballAtGymB().getByRole(AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName("Open Sport")).click();
+        assertThat(basketballAtGymB().locator(".tag")).hasText("OPEN");
+        showHistoryFromVenue();
+        assertThat(basketballHistoryAtGymB()).hasCount(1);
+        assertThat(basketballHistoryAtGymB().locator(".history-result .tag")).hasText("Ongoing");
+        assertThat(basketballHistoryAtGymB().locator(".history-time")).containsText("Still open");
+
+        openGymB();
+        basketballAtGymB().getByRole(AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName("Close Sport")).click();
+        assertThat(basketballAtGymB().locator(".tag")).hasText("CLOSED");
+        showHistoryFromVenue();
+        assertThat(basketballHistoryAtGymB()).hasCount(1);
+        assertThat(basketballHistoryAtGymB().locator(".history-result .tag")).hasText("Completed");
+        assertThat(basketballHistoryAtGymB().locator(".history-result strong")).not().hasText("—");
+        assertThat(basketballHistoryAtGymB().locator(".history-time")).not().containsText("Still open");
+
+        openGymB();
+        basketballAtGymB().getByRole(AriaRole.BUTTON,
+            new Locator.GetByRoleOptions().setName("Open Sport")).click();
+        assertThat(basketballAtGymB().locator(".tag")).hasText("OPEN");
+        showHistoryFromVenue();
+        assertThat(basketballHistoryAtGymB()).hasCount(2);
+        assertThat(basketballHistoryAtGymB().locator(".history-result .tag"))
+            .hasText(new String[]{"Ongoing", "Completed"});
+        assertThat(basketballHistoryAtGymB().first().locator(".history-time")).containsText("Still open");
+    }
+
+    private void openGymB() {
+        page.navigate(baseUrl + "/admin/courts/venue?gym=Gym+B");
+        assertThat(page.getByRole(AriaRole.HEADING,
+            new Page.GetByRoleOptions().setName("Gym B").setExact(true))).isVisible();
+    }
+
+    private void showHistoryFromVenue() {
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("All Venues").setExact(true)).click();
+        history();
+    }
+
+    private Locator basketballAtGymB() {
+        return page.locator(".sport-panel").filter(new Locator.FilterOptions().setHas(
+            page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Basketball").setExact(true))));
+    }
+
+    private Locator basketballHistoryAtGymB() {
+        return page.locator(".history-row").filter(new Locator.FilterOptions().setHas(
+            page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Basketball").setExact(true))))
+            .filter(new Locator.FilterOptions().setHasText("Gym B ·"));
     }
 
     @Test
