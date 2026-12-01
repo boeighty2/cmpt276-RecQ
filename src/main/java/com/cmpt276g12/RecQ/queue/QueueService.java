@@ -94,4 +94,14 @@ public class QueueService {
         }
         e.setStatus(newStatus);
     }
+
+    @Transactional(readOnly = true)
+    public List<QueueEntry> getActiveEntriesForUser(Long userId) {
+        return repo.findByUserIdAndStatusIn(userId, ACTIVE);
+    }
+
+    @Transactional(readOnly = true)
+    public QueueEntry getEntry(Long entryId) {
+        return find(entryId);
+    }
 }
