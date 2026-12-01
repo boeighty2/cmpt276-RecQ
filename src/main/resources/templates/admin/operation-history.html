@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RecQ | Operation History</title>
+    <link rel="stylesheet" th:href="@{/css/epic3.css}">
+    <link rel="stylesheet" th:href="@{/css/epic3-navigation.css}">
+    <link rel="stylesheet" th:href="@{/css/epic3-history.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="wrap header-inner">
+        <div class="brand">SFU <strong>RecQ</strong><span class="brand-sub">Staff Console</span></div>
+        <div class="header-actions"><div th:replace="~{admin/fragments/staff-menu :: menu}"></div></div>
+    </div>
+</header>
+<main class="wrap">
+    <nav class="crumbs">
+        <a th:href="@{/admin/courts}">All Venues</a><span>›</span><strong>Operation History</strong>
+    </nav>
+    <div class="page-heading">
+        <div class="recq-heading-title">
+            <a class="recq-back-arrow" th:href="@{/admin/courts}" aria-label="Back to all venues" title="Back to all venues">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+            </a>
+            <div><p class="eyebrow">FACILITY MANAGEMENT</p><h1>Operation History</h1></div>
+        </div>
+    </div>
+    <section class="history-panel" aria-label="Sport operation history">
+        <form class="history-filters" method="get" th:action="@{/admin/courts/history}">
+            <div class="field">
+                <label for="history-range">Date range</label>
+                <select id="history-range" name="range">
+                    <option value="all" th:selected="${selectedRange == 'all'}">All dates</option>
+                    <option value="7" th:selected="${selectedRange == '7'}">Last 7 days</option>
+                    <option value="30" th:selected="${selectedRange == '30'}">Last 30 days</option>
+                    <option value="custom" th:selected="${selectedRange == 'custom'}">Custom range</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="history-venue">Venue</label>
+                <select id="history-venue" name="gym">
+                    <option value="">All venues</option>
+                    <option th:each="venue : ${venues}" th:value="${venue}"
+                            th:text="${venue}" th:selected="${venue == selectedGym}"></option>
+                </select>
+            </div>
+            <div class="field history-from" th:hidden="${selectedRange != 'custom'}">
+                <label for="history-from">From</label>
+                <input type="date" id="history-from" name="from" th:value="${fromDate}"
+                       th:required="${selectedRange == 'custom'}" th:disabled="${selectedRange != 'custom'}">
+            </div>
+            <div class="field history-to" th:hidden="${selectedRange != 'custom'}">
+                <label for="history-to">To</label>
+                <input type="date" id="history-to" name="to" th:value="${toDate}"
+                       th:required="${selectedRange == 'custom'}" th:disabled="${selectedRange != 'custom'}">
+            </div>
+            <button type="submit" class="primary" id="history-submit">Show Results</button>
+            <p class="history-filter-error" id="history-filter-error" role="alert"
+               th:hidden="${rangeError == null}" th:text="${rangeError}"></p>
+        </form>
+        <p class="history-empty" th:if="${rangeError == null and #lists.isEmpty(records)}">No operation records found.</p>
+        <article class="history-row" th:each="record : ${records}">
+            <div class="history-details">
+                <h2 th:text="${record.sport()}"></h2>
+                <p class="history-meta" th:text="|${record.gym()} · ${record.date()}|"></p>
+                <p class="history-time" th:text="|${record.opened()} – ${record.closed()}|"></p>
+            </div>
+            <div class="history-result">
+                <strong th:text="${record.duration()}"></strong>
+                <span class="tag" th:classappend="${record.completed()} ? 'closed' : 'available'"
+                      th:text="${record.completed()} ? 'Completed' : 'Ongoing'"></span>
+            </div>
+        </article>
+    </section>
+</main>
+<script>
+    (() => {
+        const range = document.getElementById('history-range');
+        const from = document.getElementById('history-from');
+        const to = document.getElementById('history-to');
+        const submit = document.getElementById('history-submit');
+        const error = document.getElementById('history-filter-error');
+
+        function updateRange() {
+            const custom = range.value === 'custom';
+            for (const input of [from, to]) {
+                input.parentElement.hidden = !custom;
+                input.disabled = !custom;
+                input.required = custom;
+            }
+            const invalid = custom && (!from.value || !to.value || from.value > to.value);
+            submit.disabled = invalid;
+            error.hidden = !invalid;
+            error.textContent = invalid
+                ? 'Please select a valid date range. From must be on or before To.' : '';
+        }
+
+        range.addEventListener('change', updateRange);
+        from.addEventListener('input', updateRange);
+        to.addEventListener('input', updateRange);
+        if (!error.textContent.trim() || range.value === 'custom') updateRange();
+    })();
+</script>
+</body>
+</html>

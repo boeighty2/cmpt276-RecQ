@@ -17,7 +17,7 @@
 </div>
 <section id="recq-panel-courts" class="recq-tab-panel" role="tabpanel"
          aria-labelledby="recq-tab-courts" tabindex="0">
-<div class="closed-sport-banner" th:unless="${sportIsOpen}"><strong>SPORT CLOSED</strong><a th:href="@{/admin/courts/venue(gym=${gym})}">Back to venue to open this sport →</a></div>
+<div class="closed-sport-banner" style="display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 16px;" th:unless="${sportIsOpen}"><strong>SPORT CLOSED</strong><a th:href="@{/admin/courts/venue(gym=${gym})}">Back to venue to open this sport →</a></div>
 <section class="session-tools court-toolbar" aria-label="Court maintenance"><div class="court-management-toggle"><button type="button" id="court-manage-toggle" class="manage-toggle" aria-expanded="false" aria-controls="court-add-form court-list">Manage</button>
 <form id="court-add-form" class="court-edit-control" th:action="@{/admin/courts/sport/court/{id}/add(id=${firstCourtId})}" method="post" hidden><button type="submit" class="primary">+ Add Court</button></form></div></section>
 <section class="stats" aria-label="Court status summary"><div class="stat"><strong th:text="${availableCount}">3</strong><span>Available</span></div><div class="stat"><strong th:text="${occupiedCount}">0</strong><span>Occupied</span></div><div class="stat"><strong th:text="${closedCount}">0</strong><span>Closed courts</span></div></section>
