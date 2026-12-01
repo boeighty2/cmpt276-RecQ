@@ -15,7 +15,13 @@
   <p><a href="/facilities">Back to facilities</a></p>
   <p id="msg"></p>
   <div id="queues"></div>
-
+  <section id="trivia" hidden>
+    <h2>Trivia while you wait</h2>
+    <p id="tq"></p>
+    <div id="ta"></div>
+    <p id="tr"></p>
+    <button id="tnext">New question</button>
+  </section>
   <script>
     const msg = document.getElementById("msg");
     const list = document.getElementById("queues");
@@ -38,6 +44,9 @@
         return;
       }
       const queues = await res.json();
+      const trivia = document.getElementById("trivia");
+      if (queues.length && trivia.hidden) { trivia.hidden = false; loadTrivia(); }
+      if (!queues.length) trivia.hidden = true;
       msg.textContent = queues.length ? "" : "You are not in a queue. Check in with staff at the gym.";
       list.replaceChildren();
       queues.forEach(function (q) {
@@ -55,6 +64,29 @@
         list.appendChild(leave);
       });
     }
+    
+    async function loadTrivia() {
+      const answers = document.getElementById("ta");
+      answers.replaceChildren();
+      document.getElementById("tr").textContent = "";
+      const res = await fetch("/api/trivia");
+      if (!res.ok) {
+        document.getElementById("tq").textContent = "Trivia is busy. Try again in a few seconds.";
+        return;
+      }
+      const t = await res.json();
+      document.getElementById("tq").textContent = t.question;
+      t.answers.forEach(function (a) {
+        const b = el("button", a);
+        b.addEventListener("click", function () {
+          document.getElementById("tr").textContent =
+            a === t.correctAnswer ? "Correct!" : "Not quite. The answer was " + t.correctAnswer + ".";
+        });
+        answers.appendChild(b);
+      });
+    }
+
+    document.getElementById("tnext").addEventListener("click", loadTrivia);
 
     load();
     setInterval(load, 5000);
