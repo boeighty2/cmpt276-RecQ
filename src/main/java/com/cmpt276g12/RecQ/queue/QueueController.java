@@ -79,24 +79,6 @@ public class QueueController {
         return ResponseEntity.noContent().build();
     }
 
-    // participant (userId is a placeholder until Epic 1 provides a logged-in user)
-
-    @GetMapping("/position")
-    public Map<String, Object> position(@RequestParam String gym, @RequestParam String sport,
-                                        @RequestParam Long userId) {
-        Long run = runId(gym, sport);
-        return Map.of(
-                "position", queueService.getPosition(run, userId),
-                "waitingCount", queueService.getWaitingCount(run));
-    }
-
-    // Known gap: anyone with an entry ID can leave that entry. Epic 1 should check ownership
-    @PostMapping("/entries/{entryId}/leave")
-    public ResponseEntity<Void> leave(@PathVariable Long entryId) {
-        queueService.leaveQueue(entryId);
-        return ResponseEntity.noContent().build();
-    }
-
     //Epic 2 uses this. no errors for closed sports
     @GetMapping("/count")
     public Map<String, Object> count(@RequestParam String gym, @RequestParam String sport) {
