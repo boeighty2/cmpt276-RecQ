@@ -1,6 +1,7 @@
+
 :root {
     font-family: "Segoe UI", Arial, sans-serif;
-    background-color: #f6f7f9;
+    background-color: #f4f5f8;
     color: #24292f;
 }
 
@@ -11,69 +12,80 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background-color: #f6f7f9;
+    background: linear-gradient(135deg, #f4f5f8, #eceef2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Page Header */
+body > header {
+    width: 100%;
+    background-color: #9a1830;
+    color: white;
+    text-align: center;
+    padding: 25px 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+body > header h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
 }
 
 /* Login Panel */
 .panel {
-    width: 100%;
-    max-width: 450px;
-    margin: 70px auto;
+    width: calc(100% - 32px);
+    max-width: 430px;
+    margin: 65px auto;
+    padding: 35px 35px 30px;
     background-color: white;
-    border: 1px solid #e1e4e8;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
 }
 
-/* Header */
-.panel header {
-    background-color: #9a1830;
-    color: white;
-    padding: 25px 30px;
-}
-
-.panel header h1 {
-    margin: 0;
-    font-size: 28px;
-}
-
-/* Form Area */
-.panel form,
-.panel > p {
-    margin-left: 30px;
-    margin-right: 30px;
-}
-
+/* Form */
 .panel form {
-    padding-top: 25px;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Labels */
 label {
     display: block;
+    font-size: 14px;
     font-weight: 600;
-    margin: 0 0 8px;
+    margin-bottom: 8px;
+    color: #343a40;
 }
 
 /* Text Inputs */
 input {
     width: 100%;
-    padding: 11px 14px;
-    margin-bottom: 18px;
-
-    border: 1px solid #ced3da;
-    border-radius: 8px;
-
-    background-color: white;
+    padding: 13px 14px;
+    margin-bottom: 22px;
+    border: 1px solid #d5d9e0;
+    border-radius: 9px;
+    background-color: #fafbfc;
     color: #24292f;
-    font-size: 14px;
+    font-size: 15px;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background-color 0.2s ease;
+}
+
+input:hover {
+    border-color: #b4bac4;
 }
 
 input:focus {
-    outline: 2px solid #9a1830;
-    outline-offset: 1px;
+    outline: none;
     border-color: #9a1830;
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(154, 24, 48, 0.12);
 }
 
 /* Login Button */
@@ -81,20 +93,26 @@ button {
     width: 100%;
     background-color: #9a1830;
     color: white;
-
-    padding: 11px 20px;
+    padding: 13px 20px;
     border: none;
-    border-radius: 8px;
-
+    border-radius: 9px;
     cursor: pointer;
     font-weight: 600;
-    font-size: 14px;
-
+    font-size: 15px;
     margin-top: 5px;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
 }
 
 button:hover {
     background-color: #7e1226;
+    box-shadow: 0 4px 12px rgba(154, 24, 48, 0.2);
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(0);
 }
 
 button:focus-visible {
@@ -104,55 +122,69 @@ button:focus-visible {
 
 /* Messages */
 .notice {
-    margin-top: 20px;
-    padding: 12px 15px;
-    border-radius: 8px;
+    margin: 0 0 20px;
+    padding: 13px 15px;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.5;
     font-weight: 500;
 }
 
 .notice.error {
     color: #9b2c2c;
-    background-color: #fde8e8;
-    border: 1px solid #f5c2c2;
+    background-color: #fff0f0;
+    border: 1px solid #f2caca;
 }
 
 .notice.success {
     color: #137547;
-    background-color: #e0f5e9;
-    border: 1px solid #b9e5ca;
+    background-color: #eaf8ef;
+    border: 1px solid #c5e8d0;
 }
 
 /* Create Account Link */
 .panel > p:last-child {
-    margin-top: 22px;
-    margin-bottom: 30px;
+    margin-top: 25px;
+    margin-bottom: 0;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f2;
+    text-align: center;
     color: #697381;
+    font-size: 14px;
 }
 
 a {
     color: #9a1830;
     font-weight: 600;
     text-decoration: none;
+    transition: color 0.2s ease;
 }
 
 a:hover {
+    color: #7e1226;
     text-decoration: underline;
 }
 
 /* Mobile */
 @media (max-width: 600px) {
+    body > header {
+        padding: 22px 16px;
+    }
+
+    body > header h1 {
+        font-size: 26px;
+    }
+
     .panel {
-        margin: 30px 16px;
-        width: auto;
+        margin: 35px 16px;
+        width: calc(100% - 32px);
+        padding: 28px 22px 25px;
     }
+}
 
-    .panel header {
-        padding: 20px;
-    }
-
-    .panel form,
-    .panel > p {
-        margin-left: 20px;
-        margin-right: 20px;
-    }
+.panel h1 {
+    color: #9a1830;
+    font-size: 26px;
+    margin: 0 0 25px;
+    text-align: center;
 }

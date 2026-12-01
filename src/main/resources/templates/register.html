@@ -1,42 +1,114 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create account</title>
-  <link rel="stylesheet" th:href="@{/css/login.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Account - SFU RecQ</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
+
 <body>
+
 <main class="panel">
-  <h1>Create an account</h1>
-  <p class="notice error" th:if="${registrationError}" th:text="${registrationError}"></p>
-  <form th:action="@{/register}" th:object="${form}" method="post">
-    <label for="email">Email</label>
-    <input id="email" th:field="*{email}" type="email" autocomplete="email" required>
-    <small class="error" th:errors="*{email}"></small>
 
-    <label for="username">Username</label>
-    <input id="username" th:field="*{username}" autocomplete="username" required>
-    <small class="error" th:errors="*{username}"></small>
+    <h1>Create an account</h1>
 
-    <label for="password">Password (at least 8 characters)</label>
-    <input id="password" th:field="*{password}" type="password" autocomplete="new-password" required>
-    <small class="error" th:errors="*{password}"></small>
+    <p class="notice error"
+       th:if="${registrationError}"
+       th:text="${registrationError}">
+    </p>
 
-    <label for="confirmPassword">Confirm password</label>
-    <input id="confirmPassword" th:field="*{confirmPassword}" type="password" autocomplete="new-password" required>
-    <small class="error" th:errors="*{confirmPassword}"></small>
+    <form th:action="@{/register}" th:object="${form}" method="post">
 
-    <label for="role">Account type</label>
-    <select id="role" th:field="*{role}">
-      <option value="USER">User</option>
-      <option value="ADMIN">Admin (requires invite code)</option>
-    </select>
+        <!-- Email -->
+        <label for="email">Email</label>
+        <input
+            id="email"
+            th:field="*{email}"
+            type="email"
+            autocomplete="email"
+            required>
 
-    <label for="adminInviteCode">Admin invite code (admin accounts only)</label>
-    <input id="adminInviteCode" th:field="*{adminInviteCode}" type="password" autocomplete="off">
+        <small class="error" th:errors="*{email}"></small>
 
-    <button type="submit">Create account</button>
-  </form>
-  <p>Already have an account? <a th:href="@{/login}">Log in</a></p>
+
+        <!-- Username -->
+        <label for="username">Username</label>
+        <input
+            id="username"
+            th:field="*{username}"
+            type="text"
+            autocomplete="username"
+            required>
+
+        <small class="error" th:errors="*{username}"></small>
+
+
+        <!-- Password -->
+        <label for="password">Password</label>
+        <input
+            id="password"
+            th:field="*{password}"
+            type="password"
+            minlength="12"
+            maxlength="128"
+            pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{12,128}"
+            title="Password must be 12-128 characters and include an uppercase letter, lowercase letter, number, and special character."
+            autocomplete="new-password"
+            required>
+
+        <div class="password-requirements">
+            <p>Password must contain:</p>
+            <ul>
+                <li>At least 12 characters</li>
+                <li>One uppercase letter (A-Z)</li>
+                <li>One lowercase letter (a-z)</li>
+                <li>One number (0-9)</li>
+                <li>One special character (!, @, #, etc.)</li>
+            </ul>
+        </div>
+
+        <small class="error" th:errors="*{password}"></small>
+
+
+        <!-- Confirm Password -->
+        <label for="confirmPassword">Confirm password</label>
+        <input
+            id="confirmPassword"
+            th:field="*{confirmPassword}"
+            type="password"
+            autocomplete="new-password"
+            required>
+
+        <small class="error" th:errors="*{confirmPassword}"></small>
+
+
+        <!-- Account Type -->
+        <label for="role">Account type</label>
+        <select id="role" th:field="*{role}">
+            <option value="USER">User</option>
+            <option value="ADMIN">Admin (requires invite code)</option>
+        </select>
+
+
+        <!-- Admin Invite Code -->
+        <label for="adminInviteCode">Admin invite code (admin accounts only)</label>
+        <input
+            id="adminInviteCode"
+            th:field="*{adminInviteCode}"
+            type="password"
+            autocomplete="off">
+
+
+        <!-- Submit -->
+        <button type="submit">Create account</button>
+
+    </form>
+
+    <p>Already have an account? <a th:href="@{/login}">Log in</a></p>
+
 </main>
-</body></html>
+
+</body>
+</html>
