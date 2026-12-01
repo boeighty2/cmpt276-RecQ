@@ -13,6 +13,7 @@
     <header>
         <h1>SFU RecQ</h1>
         <p>Facility Discovery & Availability</p>
+        <a href="/queue.html">My queue</a>
         <form th:action="@{/logout}" method="post">
             <button id="logoutButton" type="submit">Logout</button>
         </form>
@@ -63,6 +64,41 @@
 
         <!-- Court information will appear here -->
         <div id="courtList"></div>
+
+        <!-- Nearby Alternative Sports Facilities -->
+        <section id="nearbySection" aria-labelledby="nearbyHeading">
+
+            <h2 id="nearbyHeading">
+                Nearby Alternative Sports Facilities
+            </h2>
+
+            <p>
+                Explore other sports facilities within 5 km
+                of SFU Burnaby Campus.
+            </p>
+
+            <button id="nearbyButton" type="button">
+                Find Nearby Facilities
+            </button>
+
+            <p id="nearbyMessage" role="status">
+                Click the button to find nearby sports facilities.
+            </p>
+
+            <div id="nearbyFacilityList"></div>
+
+            <p class="nearby-disclaimer">
+                Distances are approximate straight-line distances.
+                Sport availability, opening hours, and court availability
+                at these facilities are not guaranteed.
+            </p>
+
+            <p class="nearby-attribution">
+                Location data powered by Geoapify and
+                &copy; OpenStreetMap contributors.
+            </p>
+
+        </section>
 
     </main>
 
