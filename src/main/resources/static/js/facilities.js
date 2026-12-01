@@ -240,4 +240,134 @@ const logoutButton = document.getElementById("logoutButton");
 logoutButton.addEventListener("click", function() {
     window.location.href = "/logged-out.html";
 });
-*/ 
+*/
+
+// Iteration 3 - Geoapify Nearby Facility Discovery
+
+const nearbyButton = document.getElementById("nearbyButton");
+const nearbyMessage = document.getElementById("nearbyMessage");
+const nearbyFacilityList = document.getElementById("nearbyFacilityList");
+
+let nearbyRequestId = 0;
+
+// Search for nearby alternative sports facilities
+async function loadNearbyFacilities() {
+
+    const requestId = ++nearbyRequestId;
+    const selectedSport = sportSelect.value;
+
+    nearbyFacilityList.replaceChildren();
+    nearbyButton.disabled = true;
+
+    nearbyMessage.textContent =
+        "Searching for nearby sports facilities...";
+
+    try {
+        const params = new URLSearchParams({
+            sport: selectedSport
+        });
+
+        const response = await fetch(
+            `/api/facilities/nearby?${params.toString()}`,
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load nearby facilities");
+        }
+
+        const facilities = await response.json();
+
+        // Ignore outdated responses
+        if (requestId !== nearbyRequestId) {
+            return;
+        }
+
+        if (!Array.isArray(facilities)) {
+            throw new Error("Invalid nearby facility data");
+        }
+
+        if (facilities.length === 0) {
+            nearbyMessage.textContent =
+                "No nearby sports facilities found for this selection.";
+            return;
+        }
+
+        nearbyMessage.textContent = selectedSport
+            ? `Showing ${facilities.length} nearby facility option(s) for ${selectedSport}.`
+            : `Showing ${facilities.length} nearby sports facilities.`;
+
+        facilities.forEach(facility => {
+
+            const card = document.createElement("article");
+            card.className = "nearby-card";
+
+            const title = document.createElement("h3");
+            title.textContent = facility.name;
+
+            const address = document.createElement("p");
+            address.textContent = facility.address;
+
+            const distance = document.createElement("p");
+            distance.className = "nearby-distance";
+            distance.textContent =
+                `Distance: ${facility.distanceKm.toFixed(2)} km`;
+
+            card.append(title, address, distance);
+
+            if (selectedSport) {
+
+                const match = document.createElement("p");
+
+                if (facility.sportMatch) {
+                    match.className = "nearby-match";
+                    match.textContent =
+                        `${selectedSport} listed in source data`;
+                } else {
+                    match.className = "nearby-unverified";
+                    match.textContent =
+                        `${selectedSport} availability not verified`;
+                }
+
+                card.appendChild(match);
+            }
+
+            nearbyFacilityList.appendChild(card);
+        });
+
+    } catch (error) {
+
+        if (requestId !== nearbyRequestId) {
+            return;
+        }
+
+        nearbyFacilityList.replaceChildren();
+
+        nearbyMessage.textContent =
+            "Unable to load nearby facilities. Please try again later.";
+
+        console.error(error);
+
+    } finally {
+
+        if (requestId === nearbyRequestId) {
+            nearbyButton.disabled = false;
+        }
+    }
+}
+
+// Search when the user clicks the nearby facilities button
+nearbyButton.addEventListener("click", loadNearbyFacilities);
+
+// Clear outdated results when the selected sport changes
+sportSelect.addEventListener("change", function () {
+
+    nearbyRequestId++;
+
+    nearbyFacilityList.replaceChildren();
+
+    nearbyButton.disabled = false;
+
+    nearbyMessage.textContent =
+        "Click the button to find nearby sports facilities.";
+});

@@ -18,6 +18,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.springframework.context.ApplicationEventPublisher;
 
 import com.cmpt276g12.RecQ.queue.QueueEntry;
 import com.cmpt276g12.RecQ.queue.QueueEntryRepository;
@@ -35,9 +36,16 @@ class TurnManagementServiceTest {
     private final TurnOfferRepository offerRepository =
             mock(TurnOfferRepository.class);
 
+    private final ApplicationEventPublisher eventPublisher =
+        mock(ApplicationEventPublisher.class);
+        
     private final TurnManagementService service =
-            new TurnManagementService(
-                    queueService, repository, offerRepository);
+        new TurnManagementService(
+                queueService,
+                repository,
+                offerRepository,
+                eventPublisher);
+
 
     @Test
     void shouldCallFirstWaitingParticipant() {
@@ -142,6 +150,7 @@ void shouldExpireTurnAndCallNextParticipant() {
 
     QueueEntry bob = mock(QueueEntry.class);
     when(bob.getId()).thenReturn(2L);
+    when(bob.getUserId()).thenReturn(20L);
     when(bob.getStatus()).thenReturn(QueueStatus.WAITING);
 
     when(repository.findById(1L))
@@ -176,6 +185,28 @@ void shouldExpireTurnAndCallNextParticipant() {
     verify(repository).save(alice);
     verify(queueService).markOffered(2L);
     verify(offerRepository).save(any(TurnOffer.class));
+    verify(eventPublisher)
+        .publishEvent(new TurnCalledEvent(20L));
 }
+@Test
+void shouldPublishNotificationWhenCallingNext() {
 
+    QueueEntry participant = mock(QueueEntry.class);
+
+    when(participant.getId()).thenReturn(1L);
+    when(participant.getUserId()).thenReturn(10L);
+    when(participant.getStatus())
+            .thenReturn(QueueStatus.WAITING);
+
+    when(queueService.getQueue(100L))
+            .thenReturn(List.of(participant));
+
+    when(queueService.getNextWaiting(100L))
+            .thenReturn(Optional.of(participant));
+
+    service.callNext(100L);
+
+    verify(eventPublisher)
+            .publishEvent(new TurnCalledEvent(10L));
+}
 }
