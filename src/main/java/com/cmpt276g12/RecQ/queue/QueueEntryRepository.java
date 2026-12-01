@@ -8,6 +8,8 @@ public interface QueueEntryRepository extends JpaRepository<QueueEntry, Long> {
 
     List<QueueEntry> findBySportRunIdAndStatusInOrderByJoinedAtAscIdAsc(
             Long sportRunId, Collection<QueueStatus> statuses);
+            
+    List<QueueEntry> findByUserIdAndStatusIn(Long userId, Collection<QueueStatus> statuses);
 
     boolean existsBySportRunIdAndUserIdAndStatusIn(
             Long sportRunId, Long userId, Collection<QueueStatus> statuses);
